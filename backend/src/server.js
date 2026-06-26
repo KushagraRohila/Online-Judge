@@ -2,6 +2,7 @@ const app = require("./app");
 const { connectRabbitMQ } = require("./infrastructure/rabbitmq/connection");
 const { startRecoveryJob } = require("./jobs/submissionRecovery");
 const { ensureSandboxImage } = require("./modules/judge/docker/imageBuilder");
+const logger=require("./common/logger")
 
 const PORT = process.env.PORT || 3000;
 
@@ -13,12 +14,12 @@ async function startServer() {
         startRecoveryJob();
 
         app.listen(PORT, () => {
-            console.log(`Server running on ${PORT}`);
+            logger.info(`Server running on ${PORT}`);
         });
     }
     catch (err) {
 
-        console.error(
+        logger.error(
             "Server startup failed:",
             err
         );

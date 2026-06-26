@@ -4,7 +4,7 @@ import { useUserSubmissions } from '../features/submissions/hooks';
 import { StatsDashboard } from '../features/profile/components/StatsDashboard';
 import { CardSkeleton } from '../components/common/LoadingSkeletons';
 import { ErrorState } from '../components/common/ErrorState';
-import { UserCircle } from 'lucide-react';
+import { Sparkles, UserCircle } from 'lucide-react';
 import { useAuth } from '../store/AuthContext';
 
 export const Profile: React.FC = () => {
@@ -64,22 +64,31 @@ export const Profile: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header Info */}
-      <div className="flex items-center gap-4">
-        <div className="p-2 bg-primary/10 border border-primary/20 text-primary rounded-2xl">
-          <UserCircle className="h-10 w-10" />
-        </div>
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground mb-1">
-            {user?.username || 'User Profile'}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Account: <span className="font-semibold text-foreground">{user?.email}</span> • Role: <span className="capitalize">{user?.role?.toLowerCase()}</span>
-          </p>
+      <div className="rounded-3xl border border-white/10 bg-gradient-to-br from-emerald-500/15 via-slate-900/80 to-slate-950/70 p-6 shadow-[0_20px_80px_rgba(2,6,23,0.35)]">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-4">
+            <div className="rounded-2xl border border-primary/25 bg-primary/10 p-3 text-primary shadow-[0_0_30px_rgba(139,92,246,0.18)]">
+              <UserCircle className="h-10 w-10" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.25em] text-primary/80">
+                <Sparkles className="h-4 w-4" />
+                Performance profile
+              </div>
+              <h1 className="text-3xl font-black tracking-tight text-white">
+                {user?.username || 'User Profile'}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Account: <span className="font-semibold text-foreground">{user?.email}</span> • Role: <span className="capitalize">{user?.role?.toLowerCase()}</span>
+              </p>
+            </div>
+          </div>
+          <div className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm font-semibold text-white">
+            {stats.solvedCount} problems solved
+          </div>
         </div>
       </div>
 
-      {/* Metrics and Recharts Dashboard */}
       <StatsDashboard stats={stats} recentSubmissions={recentSubmissions} />
     </div>
   );

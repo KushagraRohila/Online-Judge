@@ -14,12 +14,14 @@ interface ProblemTableProps {
   problems: Problem[];
   solvedIds?: string[];
   attemptedIds?: string[];
+  acceptanceRates?: Record<string, number>;
 }
 
 export const ProblemTable: React.FC<ProblemTableProps> = ({
   problems,
   solvedIds = [],
   attemptedIds = [],
+  acceptanceRates = {},
 }) => {
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState<string>('ALL');
@@ -93,8 +95,7 @@ export const ProblemTable: React.FC<ProblemTableProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Filters block */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {/* Search */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -147,7 +148,7 @@ export const ProblemTable: React.FC<ProblemTableProps> = ({
           message="Adjust your filters or try search keywords."
         />
       ) : (
-        <div className="border border-border rounded-xl bg-card/30 overflow-hidden shadow-md">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/70 shadow-[0_20px_80px_rgba(2,6,23,0.3)]">
           <Table>
             <TableHeader>
               <TableRow>
@@ -178,8 +179,7 @@ export const ProblemTable: React.FC<ProblemTableProps> = ({
             <TableBody>
               {paginatedProblems.map((problem) => {
                 const probStatus = getProblemStatus(problem.id);
-                // Fake acceptance rate for visual quality
-                const acceptRate = problem.acceptanceRate || Math.floor(Math.random() * 40) + 35;
+                const acceptRate = acceptanceRates[problem.id] ?? problem.acceptanceRate ?? 0;
 
                 return (
                   <TableRow key={problem.id} className="hover:bg-muted/30">
@@ -207,7 +207,7 @@ export const ProblemTable: React.FC<ProblemTableProps> = ({
           </Table>
 
           {/* Pagination */}
-          <div className="p-4 border-t border-border bg-card/25">
+          <div className="border-t border-white/10 bg-white/5 p-4">
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}

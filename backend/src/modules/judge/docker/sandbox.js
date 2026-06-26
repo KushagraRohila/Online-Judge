@@ -1,6 +1,8 @@
 const { spawn } = require("child_process");
 const { exec } = require("child_process");
 const util = require("util");
+const logger = require("../../../common/logger");
+
 
 const execPromise = util.promisify(exec);
 
@@ -143,10 +145,10 @@ async run(
         });
         
         child.on("close", async exitCode => {
-            console.log("EXIT CODE:", exitCode);
-            console.log("STDERR:", stderr);
-            console.log("STDOUT:", stdout);
-            console.log("TIMED OUT:", timedOut);
+            logger.info("EXIT CODE:", exitCode);
+            logger.info("STDERR:", stderr);
+            logger.info("STDOUT:", stdout);
+            logger.info("TIMED OUT:", timedOut);
 
             clearTimeout(timer);
             const stderrLines =

@@ -40,10 +40,18 @@ export const useSubmissionDetails = (id: string) => {
   });
 };
 
-export const useProblemSubmissions = (problemId: string, page = 1, limit = 10) => {
+export const useProblemSubmissions = (problemId: string, page = 1, limit = 10, enabled = true) => {
   return useQuery({
-    queryKey: ['submissions', 'problem', problemId, page, limit],
+    queryKey: ['submissions', 'problem', 'user', problemId, page, limit],
     queryFn: () => submissionsApi.getSubmissionsByUserAndProblem(problemId, page, limit),
-    enabled: !!problemId,
+    enabled: !!problemId && enabled,
+  });
+};
+
+export const useAdminProblemSubmissions = (problemId: string, page = 1, limit = 10, enabled = true) => {
+  return useQuery({
+    queryKey: ['submissions', 'problem', 'admin', problemId, page, limit],
+    queryFn: () => submissionsApi.getSubmissionsByProblem(problemId, page, limit),
+    enabled: !!problemId && enabled,
   });
 };

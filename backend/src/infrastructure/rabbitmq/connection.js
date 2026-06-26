@@ -1,4 +1,5 @@
 const amqp=require("amqplib");
+const logger=require("../../common/logger");
 
 
 let channel;
@@ -12,10 +13,10 @@ async function connectRabbitMQ(){
         }
         const connection=await amqp.connect(process.env.RABBITMQ_URL);
         channel=await connection.createChannel();
-        console.log("RabbitMQ connected");
+        logger.info("RabbitMQ connected");
     }
     catch(error){
-        console.log("RabbitMQ Connection failed.")
+        logger.info("RabbitMQ Connection failed.")
         throw error;
     }
 }

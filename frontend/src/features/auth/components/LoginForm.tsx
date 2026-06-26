@@ -29,7 +29,7 @@ export const LoginForm: React.FC = () => {
   };
 
   return (
-    <Card className="w-full max-w-md bg-card/50 border-border backdrop-blur-md">
+    <Card className="w-full max-w-md border-white/10 bg-slate-900/70 shadow-[0_25px_80px_rgba(2,6,23,0.35)] backdrop-blur-xl">
       <CardHeader className="space-y-1">
         <CardTitle className="text-2xl text-center font-bold tracking-tight">Sign In</CardTitle>
         <CardDescription className="text-center">

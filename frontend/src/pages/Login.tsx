@@ -1,23 +1,27 @@
 import React from 'react';
 import LoginForm from '../features/auth/components/LoginForm';
-import { Code2 } from 'lucide-react';
+import { Code2, Sparkles } from 'lucide-react';
 
 export const Login: React.FC = () => {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-radial from-zinc-900 to-black px-4 py-12 relative overflow-hidden">
-      {/* Background radial effects */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl" />
-
-      <div className="w-full max-w-md space-y-8 relative z-10">
-        <div className="flex flex-col items-center space-y-2">
-          <div className="p-3 bg-primary/10 border border-primary/20 rounded-2xl text-primary">
-            <Code2 className="h-10 w-10" />
+    <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top_left,_rgba(139,92,246,0.28),_transparent_34%),radial-gradient(circle_at_bottom_right,_rgba(59,130,246,0.25),_transparent_30%)] px-4 py-12">
+      <div className="absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,0.03),transparent_40%,rgba(255,255,255,0.02))]" />
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center gap-8">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="rounded-2xl border border-primary/25 bg-primary/10 p-3 shadow-[0_0_45px_rgba(139,92,246,0.18)]">
+            <Code2 className="h-10 w-10 text-primary" />
           </div>
-          <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Antigravity OJ</h1>
-          <p className="text-sm text-muted-foreground">The developer's coding evaluation workspace</p>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.25em] text-primary/80">
+              <Sparkles className="h-4 w-4" />
+              Next-gen coding workspace
+            </div>
+            <h1 className="text-4xl font-black tracking-tight text-white sm:text-5xl">KodeEval</h1>
+            <p className="max-w-xl text-sm text-muted-foreground sm:text-base">
+              Solve, ship, and review code in a polished workspace built for serious engineers.
+            </p>
+          </div>
         </div>
-
         <LoginForm />
       </div>
     </div>

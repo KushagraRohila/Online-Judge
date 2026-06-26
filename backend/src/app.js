@@ -7,6 +7,7 @@ const testCaseRoutes = require("./modules/testcases/testcases.routes")
 const submissionRoutes=require("./modules/submissions/submissions.routes")
 const userRoutes = require("./modules/user/user.routes");
 const runRoutes =require("./modules/run/run.routes");
+const requestLogger=require("./common/middlewares/requestLogger.middleware")
 
 
 
@@ -15,6 +16,7 @@ const notFound=require("./common/middlewares/notfound.middleware");
 
 
 app.use(express.json());
+app.use(requestLogger)
 
 app.use((req, res, next) => {
     res.header("Access-Control-Allow-Origin", req.headers.origin || "*");

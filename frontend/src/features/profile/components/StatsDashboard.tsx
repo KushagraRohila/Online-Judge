@@ -48,7 +48,7 @@ export const StatsDashboard = ({ stats, recentSubmissions }: StatsDashboardProps
     <div className="space-y-6">
       {/* Metric Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-card/40 border-border">
+        <Card className="border-white/10 bg-slate-900/70 shadow-[0_10px_40px_rgba(2,6,23,0.25)]">
           <CardContent className="p-6 flex items-center justify-between">
             <div className="space-y-1.5">
               <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Solved Problems</span>
@@ -60,7 +60,7 @@ export const StatsDashboard = ({ stats, recentSubmissions }: StatsDashboardProps
           </CardContent>
         </Card>
 
-        <Card className="bg-card/40 border-border">
+        <Card className="border-white/10 bg-slate-900/70 shadow-[0_10px_40px_rgba(2,6,23,0.25)]">
           <CardContent className="p-6 flex items-center justify-between">
             <div className="space-y-1.5">
               <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Total Submissions</span>
@@ -72,7 +72,7 @@ export const StatsDashboard = ({ stats, recentSubmissions }: StatsDashboardProps
           </CardContent>
         </Card>
 
-        <Card className="bg-card/40 border-border">
+        <Card className="border-white/10 bg-slate-900/70 shadow-[0_10px_40px_rgba(2,6,23,0.25)]">
           <CardContent className="p-6 flex items-center justify-between">
             <div className="space-y-1.5">
               <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Accepted Runs</span>
@@ -84,7 +84,7 @@ export const StatsDashboard = ({ stats, recentSubmissions }: StatsDashboardProps
           </CardContent>
         </Card>
 
-        <Card className="bg-card/40 border-border">
+        <Card className="border-white/10 bg-slate-900/70 shadow-[0_10px_40px_rgba(2,6,23,0.25)]">
           <CardContent className="p-6 flex items-center justify-between">
             <div className="space-y-1.5">
               <span className="text-xs text-muted-foreground font-semibold uppercase tracking-wider">Acceptance Rate</span>
@@ -99,7 +99,7 @@ export const StatsDashboard = ({ stats, recentSubmissions }: StatsDashboardProps
 
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card className="bg-card/30 border-border">
+        <Card className="border-white/10 bg-slate-900/70 shadow-[0_10px_40px_rgba(2,6,23,0.25)]">
           <CardHeader>
             <CardTitle className="text-base font-bold text-foreground">Difficulty Distribution</CardTitle>
           </CardHeader>
@@ -128,7 +128,7 @@ export const StatsDashboard = ({ stats, recentSubmissions }: StatsDashboardProps
           </CardContent>
         </Card>
 
-        <Card className="bg-card/30 border-border">
+        <Card className="border-white/10 bg-slate-900/70 shadow-[0_10px_40px_rgba(2,6,23,0.25)]">
           <CardHeader>
             <CardTitle className="text-base font-bold text-foreground">Submission Outcomes</CardTitle>
           </CardHeader>
@@ -178,7 +178,7 @@ export const StatsDashboard = ({ stats, recentSubmissions }: StatsDashboardProps
       </div>
 
       {/* Recent Submissions */}
-      <Card className="bg-card/30 border-border">
+      <Card className="border-white/10 bg-slate-900/70 shadow-[0_10px_40px_rgba(2,6,23,0.25)]">
         <CardHeader className="flex flex-row items-center justify-between pb-3">
           <CardTitle className="text-base font-bold text-foreground flex items-center gap-2">
             <History className="h-4 w-4 text-primary" />

@@ -1,5 +1,6 @@
 const submissionRepo =require("../modules/submissions/submissions.repository");
 const producer =require("../infrastructure/rabbitmq/producer");
+const logger=require("../common/logger")
 
 const {SUBMISSION_QUEUE}=require("../constants/queue");
 
@@ -19,7 +20,7 @@ async function recoverSubmissions(){
 
     for(const submission of staleSubmissions){
 
-        console.log(
+        logger.info(
             `Recovering ${submission.id}`
         );
 
@@ -48,7 +49,7 @@ function startRecoveryJob(){
         60 * 1000
     );
 
-    console.log(
+    logger.info(
         "Submission recovery started"
     );
 }

@@ -1,6 +1,8 @@
 const { exec } = require("child_process");
 const util = require("util");
 const path = require("path");
+const logger = require("../../../common/logger");
+
 
 const execPromise = util.promisify(exec);
 
@@ -14,7 +16,7 @@ async function ensureSandboxImage() {
             `docker image inspect ${IMAGE_NAME}`
         );
 
-        console.log(
+        logger.info(
             "Sandbox image already exists."
         );
 
@@ -23,7 +25,7 @@ async function ensureSandboxImage() {
     }
     catch (_) {
 
-        console.log(
+        logger.info(
             "Sandbox image not found. Building..."
         );
 
@@ -36,7 +38,7 @@ async function ensureSandboxImage() {
         `docker build -t ${IMAGE_NAME} "${dockerPath}"`
     );
 
-    console.log(
+    logger.info(
         "Sandbox image built successfully."
     );
 

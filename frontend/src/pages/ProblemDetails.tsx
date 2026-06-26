@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { useProblem } from '../features/problems/hooks';
+import { useProblem, useProblems } from '../features/problems/hooks';
 import { useCreateSubmission, useSubmissionDetails } from '../features/submissions/hooks';
 import { CodeWorkspace } from '../features/problems/components/CodeWorkspace';
 import { ProblemWorkspaceSkeleton } from '../components/common/LoadingSkeletons';
@@ -14,6 +14,7 @@ export const ProblemDetails: React.FC = () => {
 
   // Fetch Problem details
   const { data: problemRes, isLoading: loadingProblem, error: problemError } = useProblem(id || '');
+  const { data: problemsRes, isLoading: loadingProblems } = useProblems(1, 100);
 
   // Handle submissions creation mutation
   const { mutateAsync: createSubmission, isPending: submittingCode } = useCreateSubmission();
@@ -21,11 +22,13 @@ export const ProblemDetails: React.FC = () => {
   // Poll submission outcome details when activeSubmissionId is active
   const { data: submissionDetailRes } = useSubmissionDetails(activeSubmissionId || '');
 
-  if (loadingProblem) {
+  const fallbackProblem = problemsRes?.data?.find((entry) => entry.id === id || entry.slug === id);
+
+  if (loadingProblem || loadingProblems) {
     return <ProblemWorkspaceSkeleton />;
   }
 
-  if (problemError || !problemRes) {
+  if (problemError || (!problemRes && !fallbackProblem)) {
     return (
       <div className="p-6">
         <ErrorState
@@ -37,7 +40,19 @@ export const ProblemDetails: React.FC = () => {
     );
   }
 
-  const problem = problemRes.data;
+  const problem = problemRes?.data ?? fallbackProblem;
+
+  if (!problem) {
+    return (
+      <div className="p-6">
+        <ErrorState
+          title="Problem not available"
+          message="The selected problem could not be loaded right now."
+          onRetry={() => navigate('/problems')}
+        />
+      </div>
+    );
+  }
 
   const handleSubmit = async (language: Language, code: string) => {
     if (!id) return { id: '' };

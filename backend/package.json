@@ -8,7 +8,10 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "worker": "node src/modules/judge/judge.worker.js",
-    "worker:dev": "nodemon src/modules/judge/judge.worker.js"
+    "worker:dev": "nodemon src/modules/judge/judge.worker.js",
+    "lint": "node -e \"console.log('No lint configured')\"",
+    "validate": "npx prisma validate",
+    "generate": "npx prisma generate"
   },
   "keywords": [],
   "author": "",

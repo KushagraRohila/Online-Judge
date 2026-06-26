@@ -4,17 +4,20 @@ import type { Problem, Language, SubmissionStatus } from '../../../types';
 import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/ui/Select';
 import { StatusBadge } from '../../../components/common/StatusBadge';
-import { 
-  Play, 
-  Send, 
-  Settings, 
-  ChevronUp, 
-  ChevronDown, 
-  Terminal, 
-  AlertCircle, 
+import { useAuth } from '../../../store/AuthContext';
+import { useAdminProblemSubmissions, useProblemSubmissions, useSubmissionDetails } from '../../submissions/hooks';
+import { SubmissionDetailCard } from '../../submissions/components/SubmissionDetailCard';
+import {
+  Play,
+  Send,
+  Settings,
+  ChevronUp,
+  ChevronDown,
+  Terminal,
+  AlertCircle,
   CheckCircle,
   Gauge,
-  Cpu
+  Cpu,
 } from 'lucide-react';
 
 interface CodeWorkspaceProps {
@@ -51,11 +54,33 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   const [code, setCode] = useState<string>('');
   const [showResultPanel, setShowResultPanel] = useState<boolean>(false);
   const [activeTab, setActiveTab] = useState<'description' | 'submissions'>('description');
-  
+  const [selectedSubmissionId, setSelectedSubmissionId] = useState<string | null>(null);
+  const { user } = useAuth();
   // Custom split pane resizing
   const [leftWidth, setLeftWidth] = useState(45); // percentage
   const containerRef = useRef<HTMLDivElement>(null);
   const isResizing = useRef(false);
+
+  const { data: userSubmissionsRes, isLoading: loadingUserSubmissions } = useProblemSubmissions(
+    problem.id,
+    1,
+    10,
+    user?.role !== 'ADMIN'
+  );
+  const { data: adminSubmissionsRes, isLoading: loadingAdminSubmissions } = useAdminProblemSubmissions(
+    problem.id,
+    1,
+    10,
+    user?.role === 'ADMIN'
+  );
+  const submissionsRes = user?.role === 'ADMIN' ? adminSubmissionsRes : userSubmissionsRes;
+  const loadingSubmissions = user?.role === 'ADMIN' ? loadingAdminSubmissions : loadingUserSubmissions;
+
+  const { data: selectedSubmissionRes, isLoading: loadingSelectedSubmission } = useSubmissionDetails(selectedSubmissionId || '');
+
+  useEffect(() => {
+    setSelectedSubmissionId(null);
+  }, [problem.id]);
 
   // Restore code on refresh / language change
   useEffect(() => {
@@ -105,6 +130,10 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
     document.body.style.userSelect = 'auto';
   }, []);
 
+  const handleSubmissionSelect = (submissionId: string) => {
+    setSelectedSubmissionId(submissionId);
+  };
+
   const handleSubmit = async () => {
     setShowResultPanel(true);
     try {
@@ -124,14 +153,15 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   return (
     <div 
       ref={containerRef} 
-      className="flex flex-col md:flex-row h-[calc(100vh-3.5rem)] w-full overflow-hidden bg-background"
+      className="flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950/70 shadow-[0_25px_80px_rgba(2,6,23,0.45)] md:flex-row"
+      style={{ height: 'calc(100vh - 5rem)' }}
     >
       {/* Left panel - Problem statement */}
       <div 
         style={{ width: `${leftWidth}%` }}
-        className="flex flex-col border-r border-border bg-card overflow-hidden shrink-0 h-full"
+        className="flex h-full shrink-0 flex-col overflow-hidden border-r border-white/10 bg-slate-900/80"
       >
-        <div className="flex border-b border-border bg-muted/30">
+        <div className="flex border-b border-white/10 bg-white/5">
           <button
             onClick={() => setActiveTab('description')}
             className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
@@ -142,9 +172,19 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
           >
             Description
           </button>
+          <button
+            onClick={() => setActiveTab('submissions')}
+            className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
+              activeTab === 'submissions'
+                ? 'border-primary text-foreground'
+                : 'border-transparent text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            Submissions
+          </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="flex-1 space-y-6 overflow-y-auto p-6">
           {activeTab === 'description' ? (
             <>
               {/* Header metadata */}
@@ -193,8 +233,56 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
               </div>
             </>
           ) : (
-            <div className="text-sm text-muted-foreground text-center py-12">
-              Loading recent submissions...
+            <div className="space-y-4">
+              {loadingSubmissions ? (
+                <div className="py-12 text-center text-sm text-muted-foreground">Loading submissions…</div>
+              ) : (submissionsRes?.data?.length || 0) === 0 ? (
+                <div className="py-12 text-center text-sm text-muted-foreground">
+                  {user?.role === 'ADMIN' ? 'No submissions have been recorded for this problem yet.' : 'You do not have submissions for this problem yet.'}
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-2">
+                    {(submissionsRes?.data || []).map((submission) => (
+                      <button
+                        key={submission.id}
+                        onClick={() => handleSubmissionSelect(submission.id)}
+                        className={`w-full rounded-2xl border px-3 py-3 text-left transition-all ${
+                          selectedSubmissionId === submission.id
+                            ? 'border-primary/25 bg-primary/10'
+                            : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <div className="text-sm font-semibold text-foreground">
+                              {submission.user?.username || 'User'}
+                            </div>
+                            <div className="mt-1 text-xs text-muted-foreground">
+                              {submission.language} • {new Date(submission.createdAt).toLocaleString()}
+                            </div>
+                          </div>
+                          <StatusBadge status={submission.status} />
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {selectedSubmissionId ? (
+                    loadingSelectedSubmission ? (
+                      <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-muted-foreground">
+                        Loading submission details…
+                      </div>
+                    ) : selectedSubmissionRes?.data ? (
+                      <SubmissionDetailCard submission={selectedSubmissionRes.data} />
+                    ) : null
+                  ) : (
+                    <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-muted-foreground">
+                      Choose a submission to inspect its details.
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           )}
         </div>
@@ -209,9 +297,9 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
       </div>
 
       {/* Right panel - Code Editor and run triggers */}
-      <div className="flex-1 flex flex-col h-full bg-card overflow-hidden">
+      <div className="flex h-full flex-1 flex-col overflow-hidden bg-slate-900/70">
         {/* Editor controls navbar */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/20 shrink-0">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/10 bg-white/5 px-4 py-2.5">
           <div className="flex items-center gap-3">
             <Select 
               value={language} 
@@ -255,15 +343,27 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         </div>
 
         {/* Monaco Editor workspace */}
-        <div className="flex-1 min-h-0 relative bg-[#1e1e1e]">
+        <div className="relative min-h-0 flex-1 bg-[#0f172a]">
           <MonacoEditor
             height="100%"
             language={language.toLowerCase() === 'cpp' ? 'cpp' : language.toLowerCase()}
             theme="vs-dark"
             value={code}
             onChange={handleEditorChange}
+            beforeMount={(monaco) => {
+              monaco.editor.defineTheme('kodeeval-dark', {
+                base: 'vs-dark',
+                inherit: true,
+                rules: [],
+                colors: {
+                  'editor.background': '#0f172a',
+                  'editorLineNumber.foreground': '#64748b',
+                  'editorLineNumber.activeForeground': '#f8fafc',
+                },
+              });
+            }}
             options={{
-              fontSize: fontSize,
+              fontSize,
               minimap: { enabled: false },
               automaticLayout: true,
               scrollBeyondLastLine: false,
@@ -271,6 +371,15 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
               cursorSmoothCaretAnimation: 'on',
               fontFamily: 'Fira Code, Consolas, monospace',
               tabSize: 4,
+              padding: { top: 14, bottom: 14 },
+              wordWrap: 'on',
+              smoothScrolling: true,
+              autoClosingBrackets: 'always',
+              autoClosingQuotes: 'always',
+              inlineSuggest: { enabled: true },
+              cursorStyle: 'line',
+              cursorWidth: 2,
+              renderLineHighlight: 'all',
             }}
           />
         </div>
@@ -363,10 +472,10 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         )}
 
         {/* Action triggers bottom bar */}
-        <div className="flex items-center justify-between px-6 py-3.5 border-t border-border bg-muted/10 shrink-0">
+        <div className="flex shrink-0 items-center justify-between border-t border-white/10 bg-white/5 px-6 py-3.5">
           <Button
             variant="outline"
-            className="flex items-center gap-2 cursor-pointer text-xs"
+            className="flex items-center gap-2 text-xs"
             onClick={() => setShowResultPanel(!showResultPanel)}
           >
             Console
@@ -376,7 +485,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
           <div className="flex items-center gap-3">
             <Button
               variant="secondary"
-              className="flex items-center gap-2 cursor-pointer font-semibold"
+              className="flex items-center gap-2 font-semibold"
               onClick={handleRun}
               disabled={isSubmitting || !onRun}
             >
@@ -384,7 +493,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
               Run Code
             </Button>
             <Button
-              className="flex items-center gap-2 cursor-pointer font-semibold"
+              className="flex items-center gap-2 font-semibold"
               onClick={handleSubmit}
               isLoading={isSubmitting}
             >

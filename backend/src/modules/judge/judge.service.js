@@ -2,6 +2,7 @@ const submissionRepo = require("../submissions/submissions.repository");
 const problemRepo = require("../problem/problem.repository");
 const testcaseRepo = require("../testcases/testcases.repository");
 const cppExecutor = require("./executors/cpp.executor");
+const logger=require("../../common/logger");
 
 
 class JudgeService {
@@ -13,7 +14,7 @@ class JudgeService {
             );
 
         if (claimed.count === 0) {
-            console.log(
+            logger.info(
                 "Already being processed"
             );
             return;
@@ -26,7 +27,7 @@ class JudgeService {
             if (!submission) {
                 throw new Error("Submission not found");
             }
-            console.log("Submission Found");
+            logger.info("Submission Found");
 
             await submissionRepo.updateSubmission(
                 submission.id,
@@ -38,10 +39,10 @@ class JudgeService {
                 throw new Error("Problem not found");
             }
 
-            console.log("Problem found:", problem.title);
+            logger.info("Problem found:", problem.title);
 
 
-            console.log(
+            logger.info(
                 `Test Cases Found: ${testCases.length}`
             );
         }
@@ -71,7 +72,7 @@ class JudgeService {
                     submission.code,
                     problem.memoryLimit
                 );
-            console.log(compiled);
+            logger.info(compiled);
             if (!compiled.success) {
                 await submissionRepo.updateSubmission(
                     submission.id, {
@@ -124,7 +125,7 @@ class JudgeService {
                 }
                 passedTestCase++;
             }
-            console.log("passed:", passedTestCase);
+            logger.info("passed:", passedTestCase);
             await submissionRepo.updateSubmission(
                 submission.id,
                 {
@@ -141,7 +142,7 @@ class JudgeService {
 
         finally {
             if (compiled?.containerId) {
-                // console.log(1);
+                // logger.info(1);
                 await cppExecutor
                     .destroy(compiled.containerId)
                     .catch(() => { });

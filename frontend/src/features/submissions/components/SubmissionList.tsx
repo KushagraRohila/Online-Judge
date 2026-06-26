@@ -41,7 +41,7 @@ export const SubmissionList: React.FC<SubmissionListProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="border border-border rounded-xl bg-card/30 overflow-hidden shadow-md">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-slate-950/70 shadow-[0_20px_80px_rgba(2,6,23,0.3)]">
         <Table>
           <TableHeader>
             <TableRow>
@@ -103,7 +103,7 @@ export const SubmissionList: React.FC<SubmissionListProps> = ({
         </Table>
 
         {totalPages > 1 && (
-          <div className="p-4 border-t border-border bg-card/25">
+          <div className="border-t border-white/10 bg-white/5 p-4">
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}

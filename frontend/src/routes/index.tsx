@@ -12,6 +12,7 @@ const ProblemDetails = lazy(() => import('../pages/ProblemDetails'));
 const Submissions = lazy(() => import('../pages/Submissions'));
 const SubmissionDetails = lazy(() => import('../pages/SubmissionDetails'));
 const Profile = lazy(() => import('../pages/Profile'));
+const Admin = lazy(() => import('../pages/Admin'));
 
 const LoadingFallback = () => (
   <div className="flex h-[50vh] items-center justify-center bg-background text-foreground">
@@ -58,6 +59,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="submissions" element={<Submissions />} />
           <Route path="submissions/:id" element={<SubmissionDetails />} />
           <Route path="profile" element={<Profile />} />
+          <Route path="admin" element={<Admin />} />
         </Route>
 
         {/* Catch-all fallback redirect */}

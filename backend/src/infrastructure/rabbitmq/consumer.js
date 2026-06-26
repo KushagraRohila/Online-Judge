@@ -1,11 +1,13 @@
 const {getChannel}=require("./connection")
 const {SUBMISSION_QUEUE}=require("../../constants/queue")
+const logger=require("../../common/logger");
+
 
 async function startConsumer(handler){
     const channel=getChannel();
     await channel.assertQueue(SUBMISSION_QUEUE,{durable:true});
     channel.prefetch(1);
-    console.log("Consumer started");
+    logger.info("Consumer started");
 
     channel.consume(
         SUBMISSION_QUEUE,
@@ -19,7 +21,7 @@ async function startConsumer(handler){
                 channel.ack(message);
             }
             catch(error){
-                console.error(error);
+                logger.error(error);
                 channel.nack(
                     message,false,false
                 );

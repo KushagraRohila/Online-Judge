@@ -99,3 +99,13 @@ export interface UserStats {
     COMPILATION_ERROR: number;
   };
 }
+
+export interface LegacyUserStats extends Partial<UserStats> {
+  accepted?: number;
+  wrongAnswer?: number;
+  runtimeError?: number;
+  compilationError?: number;
+  timeLimitExceeded?: number;
+  memoryLimitExceeded?: number;
+  solvedProblems?: number;
+}

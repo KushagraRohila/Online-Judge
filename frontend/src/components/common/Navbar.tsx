@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../../store/AuthContext';
 import { Button } from '../ui/Button';
-import { Code2, LogOut, User as UserIcon } from 'lucide-react';
+import { Code2, LogOut, Sparkles, User as UserIcon } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
@@ -11,54 +11,44 @@ export const Navbar: React.FC = () => {
   const isActive = (path: string) => location.pathname.startsWith(path);
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-card/85 backdrop-blur">
-      <div className="flex h-14 items-center justify-between px-6">
-        {/* Left Section - Brand Logo */}
+    <header className="sticky top-0 z-40 w-full border-b border-white/10 bg-slate-950/70 backdrop-blur-xl">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center space-x-2 text-primary font-bold text-lg hover:opacity-90 transition-opacity">
-            <Code2 className="h-6 w-6" />
-            <span>Antigravity OJ</span>
+          <Link to="/" className="flex items-center gap-2 text-lg font-semibold text-white transition-opacity hover:opacity-90">
+            <div className="rounded-xl border border-primary/25 bg-primary/10 p-2">
+              <Code2 className="h-5 w-5 text-primary" />
+            </div>
+            <span className="hidden sm:inline">KodeEval</span>
           </Link>
-          
+
           {user && (
-            <nav className="hidden md:flex items-center space-x-6 text-sm font-medium">
-              <Link
-                to="/problems"
-                className={`transition-colors hover:text-foreground/80 ${
-                  isActive('/problems') ? 'text-foreground font-semibold' : 'text-muted-foreground'
-                }`}
-              >
-                Problems
-              </Link>
-              <Link
-                to="/submissions"
-                className={`transition-colors hover:text-foreground/80 ${
-                  isActive('/submissions') ? 'text-foreground font-semibold' : 'text-muted-foreground'
-                }`}
-              >
-                Submissions
-              </Link>
-              <Link
-                to="/profile"
-                className={`transition-colors hover:text-foreground/80 ${
-                  isActive('/profile') ? 'text-foreground font-semibold' : 'text-muted-foreground'
-                }`}
-              >
-                Profile
-              </Link>
+            <nav className="hidden items-center gap-5 text-sm font-medium md:flex">
+              {[
+                ['Problems', '/problems'],
+                ['Submissions', '/submissions'],
+                ['Profile', '/profile'],
+                ...(user?.role === 'ADMIN' ? [['Admin', '/admin']] : []),
+              ].map(([label, path]) => (
+                <Link
+                  key={path}
+                  to={path}
+                  className={`transition-colors ${isActive(path) ? 'text-white' : 'text-muted-foreground hover:text-white'}`}
+                >
+                  {label}
+                </Link>
+              ))}
             </nav>
           )}
         </div>
 
-        {/* Right Section - User Auth details */}
-        <div className="flex items-center space-x-4">
+        <div className="flex items-center gap-3">
           {user ? (
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 text-sm text-foreground bg-muted/50 px-3 py-1.5 rounded-full border border-border">
+            <>
+              <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-sm text-white sm:flex">
                 <UserIcon className="h-4 w-4 text-primary" />
                 <span className="font-semibold">{user.username}</span>
                 {user.role === 'ADMIN' && (
-                  <span className="text-[10px] bg-primary/20 text-primary border border-primary/30 px-1.5 py-0.5 rounded-full font-bold uppercase tracking-wider">
+                  <span className="rounded-full border border-primary/20 bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-primary">
                     Admin
                   </span>
                 )}
@@ -67,19 +57,22 @@ export const Navbar: React.FC = () => {
                 variant="ghost"
                 size="sm"
                 onClick={logout}
-                className="flex items-center gap-2 text-muted-foreground hover:text-destructive cursor-pointer hover:bg-destructive/10"
+                className="flex items-center gap-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
               >
                 <LogOut className="h-4 w-4" />
                 <span className="hidden sm:inline">Logout</span>
               </Button>
-            </div>
+            </>
           ) : (
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-2">
               <Link to="/login">
                 <Button variant="ghost" size="sm">Login</Button>
               </Link>
               <Link to="/register">
-                <Button size="sm">Register</Button>
+                <Button size="sm" className="flex items-center gap-2">
+                  <Sparkles className="h-4 w-4" />
+                  Register
+                </Button>
               </Link>
             </div>
           )}

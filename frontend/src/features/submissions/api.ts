@@ -44,5 +44,12 @@ export const submissionsApi = {
     });
     return response.data;
   },
+
+  getSubmissionsByProblem: async (problemId: string, page = 1, limit = 10): Promise<SubmissionsListResponse> => {
+    const response = await api.get<SubmissionsListResponse>(`/submissions/problem/${problemId}`, {
+      params: { page, limit },
+    });
+    return response.data;
+  },
 };
 export default submissionsApi;

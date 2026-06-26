@@ -1,4 +1,6 @@
-const {getChannel}=require("./connection")
+const {getChannel}=require("./connection");
+const logger=require("../../common/logger");
+
 
 
 async function publish(queue,message){
@@ -11,6 +13,6 @@ async function publish(queue,message){
 
     channel.sendToQueue(queue,Buffer.from(JSON.stringify(message)),{persistent:true});
 
-    console.log(`Message sent to ${queue}`);
+    logger.info(`Message sent to ${queue}`);
 }
 module.exports={publish};
