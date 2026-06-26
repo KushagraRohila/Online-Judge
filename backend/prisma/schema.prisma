@@ -1,0 +1,142 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String @id @default(uuid())
+  username     String @unique
+  email        String @unique
+  passwordHash String
+
+  role Role @default(USER)
+
+  createdAt DateTime @default(now())
+
+  submissions Submission[]
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Problem {
+  id String @id @default(uuid())
+
+  title String
+  slug  String @unique
+
+  difficulty Difficulty
+
+  judgeType JudgeType @default(STANDARD)
+
+  timeLimit Int @default(1000)
+
+  memoryLimit Int @default(256)
+
+  precision Float?
+
+  validatorCode String?
+
+  statement String
+
+  inputFormat  String
+  outputFormat String
+
+  testCases TestCase[]
+
+  constraints String
+
+  createdBy String
+
+  isDeleted Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  submissions Submission[]
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum JudgeType {
+  STANDARD
+  SPECIAL
+  FLOATING_POINT
+  INTERACTIVE
+}
+
+model TestCase {
+  id String @id @default(uuid())
+
+  input  String
+  output String
+
+  isHidden Boolean @default(false)
+
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+
+model Submission {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  problemId String
+  problem   Problem @relation(fields: [problemId], references: [id])
+
+  language Language
+
+  code String
+
+  status SubmissionStatus @default(PENDING)
+
+  executionTime Int?
+
+  memoryUsed    Int?
+
+  errorMessage String? @db.Text
+
+  passedTestCases Int @default(0)
+
+  failedTestCaseId String?
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+enum Language {
+  CPP
+  JAVA
+  PYTHON
+}
+
+enum SubmissionStatus {
+  PENDING
+  RUNNING
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  RUNTIME_ERROR
+  COMPILATION_ERROR
+}
