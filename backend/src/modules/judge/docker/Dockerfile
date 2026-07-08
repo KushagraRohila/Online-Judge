@@ -6,7 +6,7 @@ RUN apt-get update && \
 
 RUN useradd -m sandbox
 
-RUN mkdir /workspace && \chown sandbox:sandbox /workspace
+RUN mkdir /workspace && chown sandbox:sandbox /workspace
 
 USER  sandbox
 

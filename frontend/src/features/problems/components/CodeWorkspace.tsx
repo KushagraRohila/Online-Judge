@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import MonacoEditor from '@monaco-editor/react';
+import MonacoEditor, { type Monaco } from '@monaco-editor/react';
+import type { editor as MonacoEditorNS } from 'monaco-editor';
 import type { Problem, Language, SubmissionStatus } from '../../../types';
 import { Button } from '../../../components/ui/Button';
 import { Select } from '../../../components/ui/Select';
@@ -18,10 +19,12 @@ import {
   CheckCircle,
   Gauge,
   Cpu,
+  ArrowLeft,
 } from 'lucide-react';
 
 interface CodeWorkspaceProps {
   problem: Problem;
+  onBack?: () => void;
   onSubmit: (language: Language, code: string) => Promise<{ id: string }>;
   onRun?: (language: Language, code: string) => Promise<any>;
   submissionResult?: {
@@ -37,13 +40,14 @@ interface CodeWorkspaceProps {
 }
 
 const DEFAULT_TEMPLATES: Record<Language, string> = {
-  CPP: `#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your code here\n    return 0;\n}`,
+  CPP: `#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // Write your code here\n    return 0;\n}`,
   JAVA: `import java.util.*;\n\npublic class Solution {\n    public static void main(String[] args) {\n        // Write your code here\n    }\n}`,
   PYTHON: `# Write your code here\ndef solve():\n    pass\n\nif __name__ == "__main__":\n    solve()`,
 };
 
 export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   problem,
+  onBack,
   onSubmit,
   onRun,
   submissionResult,
@@ -60,6 +64,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
   const [leftWidth, setLeftWidth] = useState(45); // percentage
   const containerRef = useRef<HTMLDivElement>(null);
   const isResizing = useRef(false);
+  const editorInstanceRef = useRef<MonacoEditorNS.IStandaloneCodeEditor | null>(null);
 
   const { data: userSubmissionsRes, isLoading: loadingUserSubmissions } = useProblemSubmissions(
     problem.id,
@@ -92,12 +97,19 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
     }
   }, [problem.id, language]);
 
+  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Handle code change
   const handleEditorChange = (value: string | undefined) => {
     const newCode = value || '';
     setCode(newCode);
-    // Auto save in local storage
-    localStorage.setItem(`code-${problem.id}-${language}`, newCode);
+    // Debounce the localStorage write. Writing synchronously on every
+    // keystroke blocks the main thread briefly, which was compounding
+    // the cursor-desync issue during fast typing.
+    if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    saveTimeoutRef.current = setTimeout(() => {
+      localStorage.setItem(`code-${problem.id}-${language}`, newCode);
+    }, 400);
   };
 
   const handleLanguageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -119,6 +131,12 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
     const newWidth = ((e.clientX - containerRect.left) / containerRect.width) * 100;
     if (newWidth > 25 && newWidth < 75) {
       setLeftWidth(newWidth);
+      // Force Monaco to re-measure its container synchronously instead of
+      // waiting for its internal automaticLayout polling interval.
+      // Without this, the cursor's rendered position and the actual text
+      // hit-testing offset fall out of sync during a fast drag, causing
+      // clicks/typing to land at the wrong character position.
+      editorInstanceRef.current?.layout();
     }
   }, []);
 
@@ -128,7 +146,14 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
     document.removeEventListener('mouseup', stopResize);
     document.body.style.cursor = 'default';
     document.body.style.userSelect = 'auto';
-  }, []);
+    // Final forced layout pass once the container has settled at its
+    // final width — automaticLayout's polling can lag behind by one
+    // frame, which is enough to leave the cursor mispositioned.
+    requestAnimationFrame(() => {
+      editorInstanceRef.current?.layout();
+      editorInstanceRef.current?.focus();
+    });
+  }, [resize]);
 
   const handleSubmissionSelect = (submissionId: string) => {
     setSelectedSubmissionId(submissionId);
@@ -161,7 +186,17 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
         style={{ width: `${leftWidth}%` }}
         className="flex h-full shrink-0 flex-col overflow-hidden border-r border-white/10 bg-slate-900/80"
       >
-        <div className="flex border-b border-white/10 bg-white/5">
+        <div className="flex items-center border-b border-white/10 bg-white/5">
+          {onBack && (
+            <button
+              onClick={onBack}
+              className="flex items-center gap-1.5 px-4 py-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground cursor-pointer shrink-0"
+              title="Back to problem list"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              <span className="hidden sm:inline">Problems</span>
+            </button>
+          )}
           <button
             onClick={() => setActiveTab('description')}
             className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors cursor-pointer ${
@@ -350,6 +385,26 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
             theme="vs-dark"
             value={code}
             onChange={handleEditorChange}
+            onMount={(editorInstance, monaco: Monaco) => {
+              editorInstanceRef.current = editorInstance;
+
+              // automaticLayout polls on a fixed interval (~100ms) which is
+              // too slow during an active drag and leaves a window where
+              // the cursor renders at a stale position. A ResizeObserver
+              // fires synchronously on every actual size change instead,
+              // so the editor's hit-testing layer never falls out of sync
+              // with the DOM, regardless of how fast the user drags.
+              const container = editorInstance.getDomNode()?.parentElement;
+              if (container) {
+                const ro = new ResizeObserver(() => {
+                  editorInstance.layout();
+                });
+                ro.observe(container);
+                // Clean up when the editor unmounts
+                editorInstance.onDidDispose(() => ro.disconnect());
+              }
+              void monaco;
+            }}
             beforeMount={(monaco) => {
               monaco.editor.defineTheme('kodeeval-dark', {
                 base: 'vs-dark',
@@ -365,7 +420,7 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
             options={{
               fontSize,
               minimap: { enabled: false },
-              automaticLayout: true,
+              automaticLayout: false,
               scrollBeyondLastLine: false,
               cursorBlinking: 'smooth',
               cursorSmoothCaretAnimation: 'on',
@@ -441,19 +496,54 @@ export const CodeWorkspace: React.FC<CodeWorkspaceProps> = ({
                     </div>
                   ) : (
                     <div className="space-y-3">
-                      <div className="flex items-center gap-3 p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-400 text-sm">
-                        <AlertCircle className="h-5 w-5 shrink-0" />
-                        <div>
-                          <p className="font-semibold">Failed execution logic</p>
-                          <p className="text-xs text-rose-400/85">
-                            Passed cases: {submissionResult.passedTestCases} / {submissionResult.totalTestCases || 10}
-                          </p>
-                        </div>
-                      </div>
+                      {(() => {
+                        const statusCopy: Record<string, { title: string; hint: string }> = {
+                          WRONG_ANSWER: {
+                            title: 'Wrong Answer',
+                            hint: 'Your output did not match the expected output for a test case.',
+                          },
+                          TIME_LIMIT_EXCEEDED: {
+                            title: 'Time Limit Exceeded',
+                            hint: 'Your program took too long to finish on a test case.',
+                          },
+                          MEMORY_LIMIT_EXCEEDED: {
+                            title: 'Memory Limit Exceeded',
+                            hint: 'Your program used more memory than allowed.',
+                          },
+                          RUNTIME_ERROR: {
+                            title: 'Runtime Error',
+                            hint: 'Your program crashed while running (e.g. segfault, exception, division by zero).',
+                          },
+                          COMPILATION_ERROR: {
+                            title: 'Compilation Error',
+                            hint: 'Your code did not compile. See the compiler output below.',
+                          },
+                        };
+                        const copy = statusCopy[submissionResult.status] ?? {
+                          title: 'Submission Failed',
+                          hint: 'The submission did not pass.',
+                        };
+                        return (
+                          <div className="flex items-center gap-3 p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-400 text-sm">
+                            <AlertCircle className="h-5 w-5 shrink-0" />
+                            <div>
+                              <p className="font-semibold">{copy.title}</p>
+                              <p className="text-xs text-rose-400/85">{copy.hint}</p>
+                              {submissionResult.status !== 'COMPILATION_ERROR' && (
+                                <p className="text-xs text-rose-400/85 mt-0.5">
+                                  Passed cases: {submissionResult.passedTestCases ?? 0} / {submissionResult.totalTestCases || 10}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })()}
                       
                       {submissionResult.errorMessage && (
                         <div className="space-y-1">
-                          <span className="text-xs text-muted-foreground font-semibold">Error Message:</span>
+                          <span className="text-xs text-muted-foreground font-semibold">
+                            {submissionResult.status === 'COMPILATION_ERROR' ? 'Compiler Output:' : 'Error Message:'}
+                          </span>
                           <pre className="text-xs bg-red-950/20 text-rose-300 p-3 rounded-lg border border-rose-950 overflow-x-auto font-mono max-h-32">
                             {submissionResult.errorMessage}
                           </pre>

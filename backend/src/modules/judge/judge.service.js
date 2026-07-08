@@ -142,7 +142,6 @@ class JudgeService {
 
         finally {
             if (compiled?.containerId) {
-                // logger.info(1);
                 await cppExecutor
                     .destroy(compiled.containerId)
                     .catch(() => { });

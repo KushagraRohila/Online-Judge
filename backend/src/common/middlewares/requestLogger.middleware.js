@@ -1,4 +1,4 @@
-const logger = require("../logger/logger");
+const logger = require("../logger");
 
 module.exports = (req, res, next) => {
 

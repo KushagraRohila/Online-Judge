@@ -97,6 +97,7 @@ export const ProblemDetails: React.FC = () => {
     <div className="-m-4 md:-m-6 lg:-m-8">
       <CodeWorkspace
         problem={problem}
+        onBack={() => navigate('/problems')}
         onSubmit={handleSubmit}
         // Run code endpoint placeholder as requested
         onRun={async (lang, code) => {

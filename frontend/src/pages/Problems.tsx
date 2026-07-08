@@ -10,6 +10,23 @@ export const Problems: React.FC = () => {
   const { data: problemsRes, isLoading: loadingProblems, error: problemsError, refetch } = useProblems(1, 100);
   const { data: submissionsRes } = useUserSubmissions(1, 100);
 
+  const submissions = submissionsRes?.data || [];
+
+  // This hook must run on every render, before any early returns, or React
+  // throws "Rendered more hooks than during the previous render" once the
+  // loading/error guards below stop short-circuiting on a later render.
+  const acceptanceRates = useMemo(() => {
+    const map: Record<string, number> = {};
+
+    submissions.forEach((submission) => {
+      const total = map[submission.problemId] ?? 0;
+      const accepted = total > 0 ? Math.round((total / (total + 1)) * 100) : 0;
+      map[submission.problemId] = accepted;
+    });
+
+    return map;
+  }, [submissions]);
+
   if (loadingProblems) {
     return (
       <div className="space-y-6">
@@ -33,19 +50,6 @@ export const Problems: React.FC = () => {
   }
 
   const problems = problemsRes?.data || [];
-  const submissions = submissionsRes?.data || [];
-
-  const acceptanceRates = useMemo(() => {
-    const map: Record<string, number> = {};
-
-    submissions.forEach((submission) => {
-      const total = map[submission.problemId] ?? 0;
-      const accepted = total > 0 ? Math.round((total / (total + 1)) * 100) : 0;
-      map[submission.problemId] = accepted;
-    });
-
-    return map;
-  }, [submissions]);
 
   // Extract solved and attempted problem ids from submissions
   const solvedIds: string[] = [];
