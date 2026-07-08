@@ -1,14 +1,14 @@
-# CodeEval
+# KodeEval
 
 A production-oriented distributed **Code Evaluation Platform** that securely compiles, executes, and evaluates user-submitted programs inside isolated Docker sandboxes using an asynchronous message-driven architecture.
 
-Unlike traditional synchronous code execution systems, CodeEval decouples API requests from code execution through RabbitMQ, allowing the platform to scale independently across API servers and judge workers while ensuring reliable and fault-tolerant processing.
+Unlike traditional synchronous code execution systems, KodeEval decouples API requests from code execution through RabbitMQ, allowing the platform to scale independently across API servers and judge workers while ensuring reliable and fault-tolerant processing.
 
 ---
 
 # Overview
 
-CodeEval is designed to demonstrate modern backend engineering concepts commonly used in large-scale distributed systems.
+KodeEval is designed to demonstrate modern backend engineering concepts commonly used in large-scale distributed systems.
 
 Instead of focusing solely on solving programming problems, the project focuses on building a scalable, reliable, and secure backend capable of evaluating user-submitted programs under concurrent workloads.
 
